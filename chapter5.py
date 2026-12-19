@@ -55,7 +55,7 @@ def gcd_recursive(a, b):
         return a
     return gcd_recursive(b, a % b)
 
-print(f"GCD of 234 and 486 is: {gcd_recursive(234, 486)}")
+print(f"GCD of 234 and 486 is: {gcd_recursive(234, 486)}")  
 
 # Optimization 
 

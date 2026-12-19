@@ -1,4 +1,4 @@
-import time
+import time, hashlib
 
 def predict_traffic_linear(minutes):
     return 100 * minutes
@@ -120,6 +120,7 @@ def calculate_discount_fast(n): # O(N)
 
 # Example middleware for rate limiting
 
+# Rate limiter
 class RateLimiter:
     def __init__(self, capacity, refill_rate):
         self.capacity = capacity
@@ -140,3 +141,84 @@ class RateLimiter:
 
         else:
             return False
+
+# Consistent Hashing
+
+def get_server(user_id,servers):
+    hash_val = int(hashlib.md5(user_id.encode()).hexdigest(), 16)
+    position = hash_val % 360
+
+    for server_pos in sorted(servers.keys()):
+        if position <= server_pos:
+            return servers[server_pos]
+        return servers[list(servers.keys())[0]]
+
+# Bloom Filter
+"""
+how much ram for bit array needed to reduce the false positive most is
+P = (1-e^(-kn/m))^k
+That is approximatation, where,
+m = size of bit array (how much memory)
+n= the number of stored usernames
+k= number of hash functions
+"""
+
+class BloomFilter:
+    def __init__(self, size):
+        self.size = size
+        self.bit_array = [0]*size
+
+    def _hash(self, string, seed):
+        total = 0
+        for char in string:
+            total = (total * seed) + ord(char)
+        return total % self.size
+
+    def add(self, string):
+        pos1 = self._hash(string, 11)
+        pos2 = self._hash(string, 17)
+        pos3 = self._hash(string, 23)
+
+        self.bit_array[pos1] = 1
+        self.bit_array[pos2] = 1
+        self.bit_array[pos3] = 1
+
+    def check(self, string):
+        pos1 = self._hash(string, 11)
+        pos2 = self._hash(string, 17)
+        pos3 = self._hash(string, 23)
+
+        if self.bit_array[pos1] and self.bit_array[pos2] and self.bit_array[pos3]:
+            return "Might exists  99% guarantee"
+        else:
+            return "Does not exists"
+
+# bf = BloomFilter(10)
+# bf.add("cool_rocky")
+# print(bf.check("new_user"))
+# print(bf.check("cool_rocky"))
+
+# Amdahl's law
+"""
+Amdahl's Law
+speedup = 1/((1-p) + p/n)
+where,
+p = how much part of code can be parallel
+n = number of servers
+so, 1-p is the serial part of code in fraction or percentage
+
+if serial part is 20%
+then, 
+for 1 server , speed is 1 times
+for 100 servers , speed is 4.8 times
+for lim(servers -> infinity) , speed will approach 5 times
+"""
+
+def amdahl_limit(p, n_servers):
+    speedup = 1 / (1-p + p/n_servers)
+    return speedup
+
+# p = 0.80
+# print(f"1 server: {amdahl_limit(p,1)}x") # 1x
+# print(f"100 server: {amdahl_limit(p,100)}x") # 4.80769...x
+# print(f"10000 server: {amdahl_limit(p,10000)}x") # 4.99800079x
